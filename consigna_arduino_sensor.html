@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto Arduino: Sensor de Corriente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.7;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            animation: slideIn 0.8s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/><circle cx="80" cy="40" r="1" fill="white" opacity="0.1"/><circle cx="40" cy="80" r="1.5" fill="white" opacity="0.1"/></svg>');
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 35px;
+        }
+        
+        .section h2 {
+            color: #1a1a2e;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .objective {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f3e5f5 100%);
+            border: none;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 25px 0;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .objective:hover {
+            transform: translateY(-2px);
+        }
+        
+        .tasks {
+            background: linear-gradient(135deg, #fff8e1 0%, #fce4ec 100%);
+            border-left: 4px solid #ff6b6b;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 25px 0;
+            box-shadow: 0 8px 32px rgba(255, 107, 107, 0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .tasks:hover {
+            transform: translateY(-2px);
+        }
+        
+        .tasks h3 {
+            color: #d32f2f;
+            margin-bottom: 15px;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        
+        .tasks ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .tasks li {
+            margin: 12px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .tasks li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .example-image {
+            text-align: center;
+            margin: 40px 0;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px dashed rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .example-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 16px 40px rgba(102, 126, 234, 0.15);
+        }
+        
+        .circuit-diagram {
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            margin: 0 auto 20px auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .arduino {
+            width: 80px;
+            height: 120px;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            border-radius: 8px;
+            position: relative;
+            margin-right: 40px;
+            box-shadow: 0 8px 16px rgba(0, 153, 204, 0.3);
+        }
+        
+        .arduino::before {
+            content: "Arduino UNO";
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .sensor {
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            border-radius: 6px;
+            position: relative;
+            margin-left: 40px;
+            box-shadow: 0 8px 16px rgba(238, 90, 82, 0.3);
+        }
+        
+        .sensor::before {
+            content: "Sensor 30A";
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .wire {
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #ffd93d, #ff9800);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(255, 217, 61, 0.5);
+        }
+        
+        .highlight {
+            background: linear-gradient(135deg, #fff3e0 0%, #fce4ec 100%);
+            border: none;
+            border-left: 4px solid #ff9800;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(255, 152, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .highlight:hover {
+            transform: translateY(-2px);
+        }
+        
+        .highlight h3 {
+            color: #e65100;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .highlight ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .highlight li {
+            margin: 10px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .highlight li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        p {
+            color: #424242;
+            margin-bottom: 15px;
+        }
+        
+        strong {
+            color: #1a1a2e;
+            font-weight: 700;
+        }
+        
+        em {
+            color: #666;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            .section h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Proyecto de Investigación</h1>
+            <p class="subtitle">Taller de Oficina Técnica</p>
+            <p class="subtitle">Arduino Uno + Sensor de Corriente de 30A</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <div class="objective">
+                    <h2>🎯 Objetivo del Proyecto</h2>
+                    <p><strong>Investigar e implementar un sistema de medición de corriente eléctrica utilizando Arduino Uno y un sensor de corriente de 30A, desarrollando competencias en electrónica, programación y análisis de datos.</strong></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>🔌 Ejemplo de Conexión</h2>
+                <div class="example-image">
+                    <div class="circuit-diagram">
+                        <div class="arduino"></div>
+                        <div class="wire"></div>
+                        <div class="sensor"></div>
+                    </div>
+                    <p><strong>Diagrama orientativo:</strong> Conexión básica Arduino Uno ↔ Sensor ACS712 30A</p>
+                    <p><em>Nota: Este es un esquema simplificado. Deberán investigar las conexiones específicas (VCC, GND, OUT)</em></p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>🔍 Tareas de Investigación</h2>
+                <div class="tasks">
+                    <h3>Fase 1: Investigación Teórica (1 semana)</h3>
+                    <ul>
+                        <li><strong>Principios físicos:</strong> ¿Cómo funciona la medición de corriente por efecto Hall?</li>
+                        <li><strong>Especificaciones técnicas:</strong> Investigar las características del sensor SCT013</li>
+                        <li><strong>Seguridad eléctrica:</strong> Precauciones al trabajar con corrientes de hasta 30A</li>
+                        <li><strong>Aplicaciones:</strong> ¿Dónde se usa la medición de corriente en la vida real?</li>
+                    </ul>
+                    
+                    <h3>Fase 2: Diseño del Circuito (1 semana)</h3>
+                    <ul>
+                        <li>Crear el diagrama esquemático completo del circuito</li>
+                        <li>Calcular las resistencias necesarias para protección</li>
+                        <li>Diseñar el código Arduino para lectura y conversión de datos</li>
+                        <li>Planificar el proceso de calibración del sensor</li>
+                    </ul>
+                    
+                    <h3>Fase 3: Implementación Práctica (2 semanas)</h3>
+                    <ul>
+                        <li>Montar el circuito en protoboard siguiendo las normas de seguridad</li>
+                        <li>Programar el Arduino con algoritmos de conversión ADC a Amperios</li>
+                        <li>Calibrar el sensor usando un multímetro como referencia</li>
+                        <li>Realizar mediciones con diferentes cargas y documentar resultados</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="highlight">
+                    <h3>⚠️ Aspectos Importantes a Investigar</h3>
+                    <ul>
+                        <li><strong>Calibración:</strong> ¿Cómo ajustar el punto cero del sensor?</li>
+                        <li><strong>Ruido eléctrico:</strong> ¿Cómo filtrar lecturas inestables?</li>
+                        <li><strong>Rango de medición:</strong> ¿El sensor mide corriente AC, DC o ambas?</li>
+                        <li><strong>Precisión:</strong> ¿Cuál es el margen de error esperado?</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="highlight">
+                    <h3>📌 Nota Importante</h3>
+                    <p><strong>Las tareas de investigación presentadas son orientativas.</strong> Los estudiantes pueden adaptar y profundizar en los aspectos que consideren más relevantes según sus intereses y el desarrollo del proyecto. Se alienta la creatividad y la exploración de temas relacionados que enriquezcan la investigación.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- PWA Install Prompt -->
+    <div id="installPrompt" class="install-prompt">
+        <button class="close-btn" onclick="hideInstallPrompt()">×</button>
+        <strong>📱 Instalar Proyecto Arduino</strong>
+        <p style="margin: 5px 0;">Accede rápidamente desde tu pantalla de inicio</p>
+        <button onclick="installApp()">Instalar App</button>
+        <button onclick="hideInstallPrompt()">Ahora no</button>
+    </div>
+</body>
+</html>
